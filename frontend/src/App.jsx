@@ -1,37 +1,45 @@
-import { useState } from "react";
-import { useTaches } from "./hooks/useTaches";
-import Statistiques from "./components/Statistiques";
-import FormulaireTache from "./components/FormulaireTache";
-import Filtres from "./components/Filtres";
-import ListeTaches from "./components/ListeTaches";
+import { useState, useEffect } from "react";
+import Connexion from "./components/Connexion";
+import TableauTaches from "./components/TableauTaches";
+import Profil from "./components/Profil";
 
 export default function App() {
-  const { taches, chargement, erreur, ajouter, modifier, supprimer } = useTaches();
-  const [filtre, setFiltre] = useState("Toutes");
+  const [nom, setNom] = useState(localStorage.getItem("nom"));
+  const [page, setPage] = useState("taches");
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "sombre");
 
-  const visibles = taches.filter((t) => {
-    if (filtre === "En cours") return !t.terminee;
-    if (filtre === "Terminées") return Boolean(t.terminee);
-    return true;
-  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const changerNom = (nouveau) => {
+    localStorage.setItem("nom", nouveau);
+    setNom(nouveau);
+  };
+
+  const connecter = (session) => {
+    localStorage.setItem("token", session.token);
+    changerNom(session.nom);
+  };
+
+  const deconnecter = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("nom");
+    setPage("taches");
+    setNom(null);
+  };
+
+  if (!nom) return <Connexion onConnecter={connecter} />;
+  if (page === "profil") return <Profil onRetour={() => setPage("taches")} onNom={changerNom} />;
 
   return (
-    <main>
-      <header>
-        <h1>Mes tâches</h1>
-        <p>Organisez votre journée simplement.</p>
-      </header>
-
-      <Statistiques total={taches.length} terminees={taches.filter((t) => t.terminee).length} />
-      <FormulaireTache onAjouter={ajouter} />
-      <Filtres actif={filtre} onChanger={setFiltre} />
-
-      {erreur && <p className="erreur">{erreur}</p>}
-      {chargement ? (
-        <p className="vide">Chargement…</p>
-      ) : (
-        <ListeTaches taches={visibles} onModifier={modifier} onSupprimer={supprimer} />
-      )}
-    </main>
+    <TableauTaches
+      nom={nom}
+      theme={theme}
+      onTheme={() => setTheme(theme === "sombre" ? "clair" : "sombre")}
+      onProfil={() => setPage("profil")}
+      onDeconnecter={deconnecter}
+    />
   );
 }

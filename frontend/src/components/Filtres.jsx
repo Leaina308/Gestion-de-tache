@@ -1,15 +1,13 @@
-const OPTIONS = ["Toutes", "En cours", "Terminées"];
-
-export default function Filtres({ actif, onChanger }) {
+export default function Filtres({ groupes, actif, onChanger }) {
   return (
     <nav className="filtres">
-      {OPTIONS.map((option) => (
+      {Object.entries(groupes).map(([nom, liste]) => (
         <button
-          key={option}
-          className={option === actif ? "actif" : ""}
-          onClick={() => onChanger(option)}
+          key={nom}
+          className={nom === actif ? "actif" : ""}
+          onClick={() => onChanger(nom)}
         >
-          {option}
+          {nom} · {liste.length}
         </button>
       ))}
     </nav>

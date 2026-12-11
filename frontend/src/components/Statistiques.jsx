@@ -3,11 +3,10 @@ export default function Statistiques({ total, terminees }) {
 
   return (
     <section>
-      <div className="stats">
-        <div><strong>{total}</strong><span>Total</span></div>
-        <div><strong>{total - terminees}</strong><span>En cours</span></div>
-        <div><strong>{terminees}</strong><span>Terminées</span></div>
-      </div>
+      <header>
+        <h1>Mes tâches</h1>
+        <strong>{pourcentage} %</strong>
+      </header>
       <div className="barre"><div style={{ width: `${pourcentage}%` }} /></div>
     </section>
   );
